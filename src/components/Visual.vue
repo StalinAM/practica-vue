@@ -7,13 +7,15 @@
       Intento: <span>{{ intento }}</span>
     </p>
     <div v-for="poke in pokemons">
-      <Card :nombre="poke.nombre || null" :imagen="poke.img || null" />
+      <Card :nombre="poke.nombre" :imagen="poke.img" />
     </div>
     <button @click="buscarPokemon">Jugar</button>
+    <Mensaje v-if="finJuego" :puntos="puntos" :resultado="resultado" />
   </div>
 </template>
 <script>
 import Card from './Card.vue'
+import Mensaje from './Mensaje.vue'
 import { consumirAPIFacade } from '@/clients/pokeAPIClient'
 export default {
   data() {
@@ -24,11 +26,15 @@ export default {
         { nombre: null, img: null },
         { nombre: null, img: null },
         { nombre: null, img: null }
-      ]
+      ],
+      finJuego: false,
+      resultado: null
     }
   },
   methods: {
     async buscarPokemon() {
+      if (this.finJuego) return
+      this.intento++
       const listaInfoPokemon = []
       const numerosRandom = this.numerosAleatorios()
       this.compararIguales(numerosRandom)
@@ -40,7 +46,16 @@ export default {
         })
       }
       this.pokemons = listaInfoPokemon
-      console.log(listaInfoPokemon)
+      if (this.intento === 5 && this.puntos < 10) {
+        this.resultado = 'derrota'
+        console.log('perdio')
+        this.finJuego = true
+      }
+      if (this.puntos >= 10) {
+        this.resultado = 'victoria'
+        this.finJuego = true
+        console.log('ganaste')
+      }
     },
     compararIguales(numerosRandom) {
       if (
@@ -67,7 +82,8 @@ export default {
     }
   },
   components: {
-    Card
+    Card,
+    Mensaje
   }
 }
 </script>
