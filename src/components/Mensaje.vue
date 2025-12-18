@@ -7,7 +7,7 @@
   </div>
   <div v-if="resultado === 'derrota'">
     <p>Ha utilizado tus 5 intentos</p>
-    <p>El juego a terminado, inténtelo otra vez</p>
+    <p>El juego a terminado, inténtelo otra vez.</p>
   </div>
 </template>
 <script>
